@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060D1A" />
+  <meta name="description" content="JARVIS — Tony Stark inspired personal AI voice assistant PWA with glowing arc reactor HUD, offline support, and English, Hindi, and Maithili voice support." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jarvis" />
+
+  <title>JARVIS — Personal AI HUD</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Animated Splash Screen -->
+  <div id="splash-screen" class="splash" aria-hidden="true">
+    <div class="splash-core">
+      <div class="splash-ring splash-ring-outer"></div>
+      <div class="splash-ring splash-ring-inner"></div>
+      <img src="./icons/icon-192.png" alt="" class="splash-logo" />
+    </div>
+    <div class="splash-title">J.A.R.V.I.S.</div>
+    <div class="splash-sub">INITIALIZING NEURAL HUD...</div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="hud-bg">
+    <div class="app-shell">
+      <!-- Side Navigation Rail (Tablet / Desktop) -->
+      <aside class="nav-rail" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="core" type="button">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">CORE</span>
+        </button>
+        <button class="nav-btn" data-tab="console" type="button">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">CHAT</span>
+        </button>
+        <button class="nav-btn" data-tab="history" type="button">
+          <span class="nav-icon">◷</span>
+          <span class="nav-label">HISTORY</span>
+        </button>
+      </aside>
+
+      <!-- Active View Container -->
+      <main class="main-content">
+        <!-- CORE HUD VIEW -->
+        <section id="tab-core" class="tab-view active" aria-label="Core HUD">
+          <header class="hud-header">
+            <div>
+              <h1 class="brand-title">J.A.R.V.I.S.</h1>
+              <p class="brand-sub">PERSONAL NEURAL HUD • PWA CORE</p>
+            </div>
+            <div class="header-actions">
+              <button id="install-btn" class="install-pill hidden" type="button" aria-label="Install Jarvis app">
+                INSTALL
+              </button>
+              <button id="open-settings-btn" class="icon-btn" type="button" aria-label="Voice and System Settings">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <circle cx="9" cy="6" r="2" fill="#030710" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <circle cx="15" cy="12" r="2" fill="#030710" />
+                  <line x1="4" y1="18" x2="20" y2="18" />
+                  <circle cx="11" cy="18" r="2" fill="#030710" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Live Clock, Date & Telemetry Card -->
+          <div class="hud-panel telemetry-card">
+            <div class="clock-block">
+              <div class="clock-row">
+                <span id="clock-time" class="clock-time">12:00</span>
+                <div class="clock-meta">
+                  <span id="clock-sec" class="clock-sec">:00</span>
+                  <span id="clock-ampm" class="clock-ampm">AM</span>
+                </div>
+              </div>
+              <div id="clock-date" class="clock-date">Loading date...</div>
+            </div>
+            <div class="telemetry-stats">
+              <div class="stat-row">
+                <span id="battery-icon" class="stat-dot green"></span>
+                <span id="battery-text" class="stat-value">100%</span>
+              </div>
+              <div class="stat-row">
+                <span id="network-dot" class="stat-dot cyan"></span>
+                <span id="network-text" class="stat-label">ONLINE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Way Language Switcher -->
+          <div class="lang-switcher" role="group" aria-label="Language selection">
+            <button class="lang-chip active" data-lang="en" type="button">EN</button>
+            <button class="lang-chip devanagari" data-lang="hi" type="button">हिन्दी</button>
+            <button class="lang-chip devanagari" data-lang="mai" type="button">मैथिली</button>
+          </div>
+
+          <!-- Glowing Blue Arc Reactor Centerpiece -->
+          <div class="reactor-wrap">
+            <button id="reactor-btn" class="reactor-btn" type="button" aria-label="Tap arc reactor to start or stop listening">
+              <canvas id="reactor-canvas" width="480" height="480"></canvas>
+            </button>
+          </div>
+
+          <div class="status-row">
+            <span id="status-badge" class="status-badge">
+              <span id="status-dot" class="status-dot"></span>
+              <span id="status-text">SYSTEM READY</span>
+            </span>
+          </div>
+
+          <!-- Audio Spectrum Bar -->
+          <canvas id="spectrum-canvas" class="spectrum-canvas" width="520" height="56" aria-hidden="true"></canvas>
+
+          <!-- Speech Error Alert -->
+          <div id="error-banner" class="error-banner hidden" role="alert">
+            <span id="error-text"></span>
+            <button id="error-dismiss-btn" class="icon-btn-sm" type="button" aria-label="Dismiss alert">✕</button>
+          </div>
+
+          <!-- Response / Live Transcript Panel -->
+          <div class="hud-panel response-panel" id="response-panel">
+            <div class="panel-top">
+              <span id="response-label" class="panel-label">JARVIS RESPONSE</span>
+              <button id="replay-btn" class="icon-btn-sm" type="button" aria-label="Speak or stop speaking response">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </button>
+            </div>
+            <p id="response-text" class="response-text">Good morning, sir. All local systems are online and standing by.</p>
+            <div id="core-ai-notice" class="ai-notice hidden"></div>
+          </div>
+
+          <!-- Start / Stop Listening Controls -->
+          <div class="voice-controls">
+            <button id="start-listen-btn" class="btn-primary-hud" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11z" />
+              </svg>
+              <span id="start-listen-label">LISTEN</span>
+            </button>
+            <button id="stop-listen-btn" class="btn-stop-hud" type="button" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+              <span id="stop-listen-label">STOP</span>
+            </button>
+          </div>
+
+          <!-- Quick Command Suggestions -->
+          <div id="quick-chips" class="quick-chips" role="list"></div>
+
+          <!-- Direct Text Input -->
+          <form id="core-form" class="composer-row">
+            <input id="core-input" class="hud-input" type="text" placeholder="Speak or type a command..." autocomplete="off" />
+            <button class="send-btn" type="submit" aria-label="Send command">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
+              </svg>
+            </button>
+          </form>
+        </section>
+
+        <!-- CONSOLE CHAT VIEW -->
+        <section id="tab-console" class="tab-view" aria-label="Command Console">
+          <header class="hud-header">
+            <div>
+              <h2 class="section-title">COMMAND CONSOLE</h2>
+              <p id="console-meta" class="brand-sub">English • 0 transmissions</p>
+            </div>
+            <button class="icon-btn open-settings-trigger" type="button" aria-label="Voice settings">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <circle cx="9" cy="6" r="2" fill="#030710" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <circle cx="15" cy="12" r="2" fill="#030710" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+                <circle cx="11" cy="18" r="2" fill="#030710" />
+              </svg>
+            </button>
+          </header>
+
+          <div id="console-ai-notice" class="ai-notice"></div>
+
+          <div id="chat-stream" class="chat-stream"></div>
+
+          <div id="console-partial" class="partial-pill hidden"></div>
+
+          <form id="console-form" class="composer-row">
+            <button id="console-mic-btn" class="mic-btn-sm" type="button" aria-label="Toggle voice input">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11z" />
+              </svg>
+            </button>
+            <input id="console-input" class="hud-input" type="text" placeholder="Speak or type a command..." autocomplete="off" />
+            <button class="send-btn" type="submit" aria-label="Send message">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M2 21l21-9L2 3v7l15 2-15 2v7z" />
+              </svg>
+            </button>
+          </form>
+        </section>
+
+        <!-- HISTORY ARCHIVE VIEW -->
+        <section id="tab-history" class="tab-view" aria-label="Memory Archive">
+          <header class="hud-header">
+            <div>
+              <h2 class="section-title">MEMORY ARCHIVE</h2>
+              <p id="history-meta" class="brand-sub">0 saved local records</p>
+            </div>
+            <button id="clear-history-btn" class="icon-btn danger" type="button" aria-label="Clear conversation history">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4h6v2" />
+              </svg>
+            </button>
+          </header>
+
+          <input id="history-search" class="hud-input" type="search" placeholder="Search past commands or replies..." />
+
+          <div class="filter-row" role="group" aria-label="Filter history by language">
+            <button class="filter-chip active" data-filter="all" type="button">ALL</button>
+            <button class="filter-chip" data-filter="en" type="button">EN</button>
+            <button class="filter-chip devanagari" data-filter="hi" type="button">हिन्दी</button>
+            <button class="filter-chip devanagari" data-filter="mai" type="button">मैथिली</button>
+          </div>
+
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar (Mobile) -->
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="core" type="button">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">CORE</span>
+        </button>
+        <button class="nav-btn" data-tab="console" type="button">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">CHAT</span>
+        </button>
+        <button class="nav-btn" data-tab="history" type="button">
+          <span class="nav-icon">◷</span>
+          <span class="nav-label">HISTORY</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Voice & Systems Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="settings-title" class="section-title">VOICE &amp; SYSTEMS</h3>
+          <p id="active-voice-label" class="brand-sub">Deep Male Profile</p>
+        </div>
+        <button id="close-settings-btn" class="icon-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="field-label">PRIMARY LANGUAGE (EN / हिन्दी / मैथिली)</div>
+        <div class="lang-switcher">
+          <button class="lang-chip settings-lang" data-lang="en" type="button">EN</button>
+          <button class="lang-chip settings-lang devanagari" data-lang="hi" type="button">हिन्दी</button>
+          <button class="lang-chip settings-lang devanagari" data-lang="mai" type="button">मैथिली</button>
+        </div>
+
+        <div class="hud-panel sheet-card">
+          <div class="field-label">DEEP MALE VOICE CALIBRATION</div>
+          <label class="slider-group">
+            <div class="slider-meta">
+              <span>Voice Pitch</span>
+              <span id="pitch-val" class="mono-cyan">0.72x</span>
+            </div>
+            <input id="pitch-slider" type="range" min="0.55" max="1.20" step="0.02" value="0.72" />
+            <small>0.72x recommended for deep JARVIS resonance</small>
+          </label>
+          <label class="slider-group">
+            <div class="slider-meta">
+              <span>Speech Rate</span>
+              <span id="rate-val" class="mono-cyan">0.94x</span>
+            </div>
+            <input id="rate-slider" type="range" min="0.70" max="1.30" step="0.02" value="0.94" />
+          </label>
+          <button id="test-voice-btn" class="btn-primary-hud full-width" type="button">TEST DEEP VOICE</button>
+        </div>
+
+        <div class="hud-panel sheet-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">Auto-Speak Replies</div>
+              <div class="toggle-sub">Read responses aloud automatically</div>
+            </div>
+            <input id="autospeak-toggle" class="hud-switch" type="checkbox" checked />
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">Preferred Voice Pack</div>
+              <div class="toggle-sub">Override automatic deep male selector</div>
+            </div>
+          </div>
+          <select id="voice-select" class="hud-select" aria-label="Select TTS voice">
+            <option value="">Auto Deep Male</option>
+          </select>
+        </div>
+
+        <div class="hud-panel sheet-card">
+          <div class="field-label">QUICK WEB / DEVICE LAUNCH</div>
+          <div class="quick-grid">
+            <button class="quick-tile" data-action="youtube" type="button">▶ YouTube</button>
+            <button class="quick-tile" data-action="maps" type="button">⌖ Maps</button>
+            <button class="quick-tile" data-action="google" type="button">◎ Google</button>
+            <button class="quick-tile" data-action="gmail" type="button">✉ Mail</button>
+            <button class="quick-tile" data-action="phone" type="button">☎ Dialer</button>
+            <button class="quick-tile" data-action="sms" type="button">✎ SMS</button>
+          </div>
+        </div>
+
+        <div class="hud-panel sheet-card">
+          <div class="field-label">INSTALL ON ANDROID PHONE</div>
+          <p class="install-help">
+            Open this deployed HTTPS URL in <strong>Chrome on Android</strong>, tap the menu (⋮), then choose
+            <strong>Add to Home screen / Install app</strong>. It launches fullscreen with offline caching and the arc reactor icon.
+          </p>
+        </div>
+
+        <div id="settings-ai-notice" class="ai-notice"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
